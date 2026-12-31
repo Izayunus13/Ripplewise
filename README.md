@@ -1,23 +1,48 @@
 # Ripplewise
 
-**Small spends, big ripples.** Ripplewise helps students and young professionals make their money last until the next pay day. It tracks everyday spending, warns *before* overspending, predicts exactly when money runs out, and plans savings goals. The guide is **Plip**, the Ripplewise AI water droplet.
+A budgeting app for students and young professionals. It tracks daily spending, warns you before you overspend, and predicts the date your money will run out.
 
-> Status: **Phase 1 (architecture, design system, 3D concepts) complete, awaiting checkpoint approval.** The app itself is built in Phase 2.
+**[Open the live app](https://ripplewise-lime.vercel.app/en)**
 
-| Doc | What's in it |
-|---|---|
-| [ARCHITECTURE.md](ARCHITECTURE.md) | system diagram, data flow, module boundaries, data model, ADRs |
-| [DECISIONS.md](DECISIONS.md) | every default chosen, tooling installed and why |
-| [SETUP.md](SETUP.md) | Firebase Console / CLI steps the owner must do by hand |
-| [design-system/MASTER.md](design-system/MASTER.md) | design rules; tokens in `design-system/tokens.json` |
-| [docs/checkpoint/](docs/checkpoint/index.html) | visual Phase 1 review page (logo, Plip, tokens, architecture) |
-| [assets-src/blender/](assets-src/blender/) | Blender 5.0 scripts that build the logo and Plip |
+![Ripplewise landing page with Plip, the water droplet mascot](docs/screenshot.jpg)
 
-**Stack:** Next.js 16 (App Router) · TypeScript strict · Tailwind 4 · Firebase (Auth, Firestore, Functions, FCM, App Check, App Hosting) · React Three Fiber · next-intl (23 locales, RTL) · Vitest · Playwright.
+## Features
 
-## Useful scripts (Phase 1)
-```bash
-node scripts/build-tokens.mjs     # design-system/tokens.json → tokens.css
-node scripts/check-contrast.mjs   # WCAG AA gate for the palette
-"C:/Program Files/Blender Foundation/Blender 5.0/blender.exe" -b --factory-startup -P assets-src/blender/plip.py -- --mood calm
+- **Run-out date** based on your current pace, and a safe amount to spend today.
+- **Early warnings** when a budget is about to overflow.
+- **Savings goals**, budgets and recurring bills.
+- **Plip, the AI assistant**, answers questions like "Can I afford this?".
+- **23 languages**, including right-to-left layouts for Arabic and Urdu.
+
+## How it is built
+
+Next.js 16, React 19, strict TypeScript, Tailwind 4, Firebase (Authentication, Firestore, Cloud Functions), React Three Fiber, next-intl, Vitest and Playwright.
+
+- **The AI never does the math.** All money calculations live in one pure TypeScript engine, [`src/engine`](src/engine), using whole minor units instead of decimals. The model calls tools that read from this engine and only phrases the answer.
+- **It works without AI.** If no model is available, Plip answers from written templates.
+- **Less personal data in prompts.** Emails and card-like numbers are removed from questions, and the model's tools return goal IDs instead of goal names.
+- **Same rules in the browser and on the server.** The app and the Cloud Functions import the same engine.
+- **170 unit tests**, plus Firestore rules tests, Playwright tests, and checks for colour contrast and missing translations.
+
+[ARCHITECTURE.md](ARCHITECTURE.md) has the system diagram and data model. [DECISIONS.md](DECISIONS.md) explains the trade-offs.
+
+## Run it locally
+
+Needs Node.js 22 or newer.
+
+```sh
+npm ci
+npm test
+npm run dev
 ```
+
+The app needs a Firebase project or the Firebase emulators. [SETUP.md](SETUP.md) covers both.
+
+## Status
+
+- Live on Vercel. Paid plans are not open yet, and every account starts on Free.
+- Plip's replies in languages other than English are still marked for review.
+
+## Credits
+
+Built with Claude Code from the brief in [PROMPT.md](PROMPT.md). The landing page layout is based on an MIT-licensed template, see [CREDITS.md](CREDITS.md).
